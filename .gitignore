@@ -1,0 +1,14 @@
+# Python caches
+__pycache__/
+*.pyc
+
+# Ambientes Virtuais
+.venv/
+venv/
+env/
+
+# Arquivos gerados pelo Robô (NÃO SUBIR)
+*.pdf
+*.png
+chromedriver.exe
+geckodriver.log

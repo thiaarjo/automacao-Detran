@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robô do Detran-PA</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f4f9; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 450px; text-align: center; }
+        h2 { color: #2c3e50; margin-bottom: 1.5rem; }
+        .input-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; margin-bottom: 5px; color: #555; font-weight: bold; }
+        input[type="text"] { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        button { width: 100%; padding: 12px; background-color: #3498db; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; margin-top: 10px; }
+        button:hover { background-color: #2980b9; }
+        
+        /* Estilo especial para o botão de download */
+        .btn-download { background-color: #27ae60; text-decoration: none; display: inline-block; width: 100%; box-sizing: border-box; color: white; padding: 12px; border-radius: 8px; font-weight: bold; margin-bottom: 10px; }
+        .btn-download:hover { background-color: #219150; }
+
+        .captcha-box { background: #eee; padding: 10px; border-radius: 8px; margin: 15px 0; }
+        .alert { padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .alert-success { background-color: #d4edda; color: #155724; }
+        .alert-error { background-color: #f8d7da; color: #721c24; }
+        .loading { display: none; margin-top: 15px; color: #666; }
+    </style>
+    <script>
+        function showLoading(msg) {
+            document.getElementById('loading-div').style.display = 'block';
+            document.getElementById('loading-text').innerText = msg;
+            document.querySelector('button[type="submit"]').disabled = true;
+            document.querySelector('button[type="submit"]').innerText = "Processando...";
+        }
+    </script>
+</head>
+<body>
+    <div class="card">
+        <h2>🚗 Consulta Detran-PA</h2>
+        
+        {% if msg %}
+            <div class="alert alert-{{ msg_type }}">{{ msg }}</div>
+        {% endif %}
+
+        {% if step == 1 %}
+            <form method="POST" action="/iniciar" onsubmit="showLoading('Abrindo navegador...')">
+                <div class="input-group">
+                    <label>CPF do Condutor</label>
+                    <input type="text" name="cpf" placeholder="Apenas números..." required autofocus maxlength="11">
+                </div>
+                <button type="submit">Iniciar Consulta</button>
+            </form>
+        
+        {% elif step == 2 %}
+            <p>O robô precisa da sua ajuda:</p>
+            <div class="captcha-box">
+                <img src="/imagem_captcha?v={{ rand_val }}" style="max-width: 100%; border: 1px solid #ccc;">
+            </div>
+            <form method="POST" action="/resolver" onsubmit="showLoading('Validando e gerando PDF...')">
+                <div class="input-group">
+                    <label>Digite os caracteres:</label>
+                    <input type="text" name="captcha_code" placeholder="Código aqui..." required autocomplete="off" autofocus>
+                </div>
+                <button type="submit">Confirmar e Baixar</button>
+            </form>
+
+        {% elif step == 3 %}
+            <div style="margin-bottom: 20px;">
+                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#27ae60" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+            </div>
+            <p>PDF Gerado com Sucesso!</p>
+            
+            <a href="/baixar/{{ filename }}" target="_blank" class="btn-download">
+                📄 ABRIR / BAIXAR PDF
+            </a>
+
+            <a href="/"><button style="background-color: #7f8c8d;">Nova Consulta</button></a>
+        {% endif %}
+
+        <div id="loading-div" class="loading">
+            <span id="loading-text">Carregando...</span>
+        </div>
+    </div>
+</body>
+</html>
